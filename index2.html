@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Consulta de Códigos</title>
+  <style>
+    :root{
+      --bg:#f6f7fb;
+      --card:#ffffff;
+      --text:#111827;
+      --muted:#6b7280;
+      --border:#e5e7eb;
+      --primary:#2563eb;
+      --primary-hover:#1d4ed8;
+      --shadow:0 10px 25px rgba(0,0,0,.06);
+      --tema-bg:#111827;
+      --tema-text:#ffffff;
+      --toast-bg:#111827;
+      --toast-text:#ffffff;
+    }
+
+    body.dark-mode{
+      --bg:#0b0b0c;
+      --card:#141416;
+      --text:#f3f4f6;
+      --muted:#a1a1aa;
+      --border:#2a2a2e;
+      --primary:#3b82f6;
+      --primary-hover:#2563eb;
+      --shadow:0 10px 25px rgba(0,0,0,.55);
+      --tema-bg:#000000;
+      --tema-text:#f3f4f6;
+      --toast-bg:#111113;
+      --toast-text:#f3f4f6;
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background:var(--bg);
+      color:var(--text);
+    }
+
+    .container{ max-width:1100px; margin:30px; padding:16px; }
+    h1{ margin:0 0 12px; }
+    h2{ margin:18px 0 10px; }
+
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:14px;
+      box-shadow:var(--shadow);
+      padding:16px;
+    }
+
+    label{ display:block; margin:8px 0; color:var(--muted); }
+
+    .input-group{
+      display:flex;
+      gap:10px;
+      align-items:stretch;
+      flex-wrap:wrap;
+    }
+
+    input[type="text"], input[type="number"], textarea{
+      width:100%;
+      padding:12px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      background:var(--card);
+      color:var(--text);
+      outline:none;
+    }
+
+    input[type="text"], input[type="number"]{
+      flex:1;
+      min-width:260px;
+    }
+
+    textarea{
+      min-height:120px;
+      resize:vertical;
+    }
+
+    input:focus, textarea:focus{
+      border-color:var(--primary);
+      box-shadow:0 0 0 3px rgba(37,99,235,.15);
+    }
+
+    .button-group{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    button{
+      border:1px solid var(--border);
+      background:var(--card);
+      color:var(--text);
+      padding:12px 14px;
+      border-radius:12px;
+      cursor:pointer;
+      transition:.15s ease;
+      font-weight:600;
+    }
+
+    button:hover{ transform:translateY(-1px); }
+
+    button.primary{
+      background:var(--primary);
+      border-color:var(--primary);
+      color:#fff;
+    }
+
+    button.primary:hover{
+      background:var(--primary-hover);
+    }
+
+    .top-actions{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      justify-content:space-between;
+      align-items:center;
+      margin-top:12px;
+    }
+
+    .table-wrap{
+      overflow:auto;
+      border:1px solid var(--border);
+      border-radius:14px;
+      background:var(--card);
+      box-shadow:var(--shadow);
+    }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      min-width:760px;
+    }
+
+    thead th{
+      text-align:left;
+      padding:12px;
+      border-bottom:1px solid var(--border);
+      position:sticky;
+      top:0;
+      background:var(--card);
+      z-index:3;
+    }
+
+    tbody td{
+      padding:10px 12px;
+      border-bottom:1px solid var(--border);
+      vertical-align:top;
+    }
+
+    tbody tr:hover td{
+      background:rgba(255,255,255,.06);
+    }
+
+    .codigo-col{
+      width:120px;
+      font-weight:800;
+    }
+
+    .tema-row td{
+      padding:12px;
+      font-weight:900;
+      text-transform:uppercase;
+      letter-spacing:.6px;
+      background:var(--tema-bg);
+      color:var(--tema-text);
+      border-bottom:1px solid var(--border);
+      position:sticky;
+      top:44px;
+      z-index:2;
+    }
+
+    .hidden{ display:none !important; }
+
+    .sidebar{
+      position:fixed;
+      right:18px;
+      top:95px;
+      width:700px;
+      max-width:calc(100vw - 36px);
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:14px;
+      box-shadow:var(--shadow);
+      padding:14px;
+    }
+
+    .motivo-header,.conteudo-header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+
+    .sidebar h2{
+      margin:6px 0;
+      font-size:14px;
+      color:var(--muted);
+      letter-spacing:.5px;
+    }
+
+    .sidebar p{
+      margin:8px 0 16px;
+      padding:10px;
+      border:1px dashed var(--border);
+      border-radius:12px;
+      min-height:44px;
+      white-space:pre-wrap;
+    }
+
+    .toast{
+      position:fixed;
+      left:50%;
+      bottom:18px;
+      transform:translateX(-50%);
+      background:var(--toast-bg);
+      color:var(--toast-text);
+      padding:10px 14px;
+      border-radius:999px;
+      opacity:0;
+      pointer-events:none;
+      transition:.2s ease;
+      border:1px solid var(--border);
+    }
+
+    .toast.show{ opacity:1; }
+
+    @media (max-width:980px){
+      .sidebar{
+        position:static;
+        width:auto;
+        margin-top:14px;
+      }
+
+      table{
+        min-width:620px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Consulta de Códigos</h1>
+
+    <div class="card">
+      <form id="unifiedForm">
+        <label for="unifiedInput">Buscar (código ou descrição):</label>
+        <div class="input-group">
+          <input
+            type="text"
+            id="unifiedInput"
+            placeholder="Ex: 1 | assinatura | CNPJ | matrícula | foto..."
+            autocomplete="off"
+          />
+          <div class="button-group">
+            <button class="primary" type="submit">Buscar</button>
+            <button type="button" id="clearAllButton">Limpar</button>
+            <button type="button" id="toggleDarkMode">Modo Noturno</button>
+          </div>
+        </div>
+        <small style="color:var(--muted)">
+          Se você digitar um número, abre o motivo e o conteúdo do código. Se digitar texto, filtra a tabela.
+        </small>
+      </form>
+
+      <div class="top-actions">
+        <small style="color:var(--muted)">
+          Dica: clique em qualquer linha da tabela para abrir o código automaticamente.
+        </small>
+        <small id="resultCount" style="color:var(--muted)"></small>
+      </div>
+    </div>
+
+    <div class="codigos-lista">
+      <h2>Códigos e Motivos</h2>
+      <div class="table-wrap">
+        <table id="tabelaCodigos">
+          <thead>
+            <tr>
+              <th class="codigo-col">CÓDIGO</th>
+              <th>MOTIVO</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px;">
+      <h2 style="margin:0 0 10px;">Adicionar novo código</h2>
+      <form id="addCodeForm">
+        <label style="margin-top:0;">Informe os dados:</label>
+
+        <div class="input-group" style="margin-top:10px;">
+          <input type="text" id="newTema" placeholder="Tema" />
+        </div>
+
+        <div class="input-group" style="margin-top:10px;">
+          <input type="text" id="newMotivo" placeholder="Motivo (texto curto)" />
+        </div>
+
+        <div class="input-group" style="margin-top:10px;">
+          <textarea id="newConteudo" placeholder="Conteúdo (texto longo)"></textarea>
+        </div>
+
+        <div class="button-group" style="margin-top:10px;">
+          <button class="primary" type="submit">Salvar</button>
+          <button type="button" id="clearAddForm">Limpar</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card" style="margin-top:14px;">
+      <h2 style="margin:0 0 10px;">Apagar código</h2>
+      <form id="deleteForm">
+        <label style="margin-top:0;" for="deleteInput">Digite o código para apagar:</label>
+        <div class="input-group" style="margin-top:10px;">
+          <input id="deleteInput" type="number" min="1" step="1" placeholder="Ex: 12" />
+          <div class="button-group">
+            <button type="submit" class="primary">Apagar</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="sidebar" class="sidebar">
+    <div class="motivo-header">
+      <h2>MOTIVO DE INDEFERÊNCIA:</h2>
+      <button id="copyMotivoButton">Copiar indeferência</button>
+    </div>
+    <p id="motivo"></p>
+
+    <div class="conteudo-header">
+      <h2>CONTEÚDO:</h2>
+      <button id="copyConteudoButton">Copiar conteúdo</button>
+    </div>
+    <p id="conteudo"></p>
+  </div>
+
+  <div id="toast" class="toast">Texto copiado com sucesso!</div>
+
+  <script>
+    const STORAGE_KEY_ALL = "codigosDB_all_limpo";
+
+    const codigosDB = JSON.parse(localStorage.getItem(STORAGE_KEY_ALL)) || {};
+
+    const toggleDarkMode = () => {
+      document.body.classList.toggle("dark-mode");
+      const isDark = document.body.classList.contains("dark-mode");
+      localStorage.setItem("darkMode", isDark ? "enabled" : "disabled");
+      document.getElementById("toggleDarkMode").innerText = isDark ? "Modo Claro" : "Modo Noturno";
+    };
+
+    const applySavedTheme = () => {
+      const saved = localStorage.getItem("darkMode");
+      if (saved === "enabled") {
+        document.body.classList.add("dark-mode");
+      }
+      const isDark = document.body.classList.contains("dark-mode");
+      document.getElementById("toggleDarkMode").innerText = isDark ? "Modo Claro" : "Modo Noturno";
+    };
+
+    const saveAllDB = () => {
+      localStorage.setItem(STORAGE_KEY_ALL, JSON.stringify(codigosDB));
+    };
+
+    const showToast = () => {
+      const toast = document.getElementById("toast");
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2500);
+    };
+
+    const copyToClipboard = async (text) => {
+      try {
+        await navigator.clipboard.writeText(text || "");
+        showToast();
+      } catch (e) {
+        alert("Não foi possível copiar automaticamente.");
+      }
+    };
+
+    const clearPanels = () => {
+      document.getElementById("motivo").innerText = "";
+      document.getElementById("conteudo").innerText = "";
+    };
+
+    const consultCode = (code) => {
+      const motivoEl = document.getElementById("motivo");
+      const conteudoEl = document.getElementById("conteudo");
+
+      if (codigosDB[code]) {
+        motivoEl.innerText = codigosDB[code].motivo || "";
+        conteudoEl.innerText = codigosDB[code].conteudo || "";
+      } else {
+        motivoEl.innerText = "Código não encontrado.";
+        conteudoEl.innerText = "";
+      }
+    };
+
+    const renderTabela = () => {
+      const tbody = document.querySelector("#tabelaCodigos tbody");
+      tbody.innerHTML = "";
+
+      const porTema = {};
+
+      Object.entries(codigosDB).forEach(([codigo, item]) => {
+        const tema = item.tema || "SEM TEMA";
+        if (!porTema[tema]) porTema[tema] = [];
+        porTema[tema].push({
+          codigo: Number(codigo),
+          motivo: item.motivo || "",
+          tema
+        });
+      });
+
+      Object.keys(porTema).forEach(tema => {
+        porTema[tema].sort((a, b) => a.codigo - b.codigo);
+
+        const trTema = document.createElement("tr");
+        trTema.className = "tema-row";
+        trTema.dataset.tema = tema;
+
+        const tdTema = document.createElement("td");
+        tdTema.colSpan = 2;
+        tdTema.innerText = `CÓDIGO — ${tema}`;
+        trTema.appendChild(tdTema);
+        tbody.appendChild(trTema);
+
+        porTema[tema].forEach((row) => {
+          const tr = document.createElement("tr");
+          tr.dataset.codigo = row.codigo;
+          tr.dataset.tema = row.tema;
+          tr.dataset.motivo = (row.motivo || "").toLowerCase();
+
+          const tdCod = document.createElement("td");
+          tdCod.className = "codigo-col";
+          tdCod.innerText = row.codigo;
+
+          const tdMot = document.createElement("td");
+          tdMot.innerText = row.motivo;
+
+          tr.appendChild(tdCod);
+          tr.appendChild(tdMot);
+
+          tr.addEventListener("click", () => {
+            document.getElementById("unifiedInput").value = String(row.codigo);
+            consultCode(row.codigo);
+          });
+
+          tbody.appendChild(tr);
+        });
+      });
+
+      updateResultCount();
+    };
+
+    const normalize = (s) =>
+      (s || "")
+        .toString()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
+
+    const filterTabela = (query) => {
+      const q = normalize(query);
+      const tbody = document.querySelector("#tabelaCodigos tbody");
+      const rows = Array.from(tbody.querySelectorAll("tr"));
+
+      rows.forEach(r => r.classList.remove("hidden"));
+
+      if (!q) {
+        updateResultCount();
+        return;
+      }
+
+      const codeRows = rows.filter(r => r.dataset.codigo);
+
+      codeRows.forEach(r => {
+        const motivo = normalize(r.dataset.motivo);
+        const tema = normalize(r.dataset.tema);
+        const codigo = String(r.dataset.codigo);
+        const match = motivo.includes(q) || tema.includes(q) || codigo.includes(q);
+        if (!match) r.classList.add("hidden");
+      });
+
+      const temaRows = rows.filter(r => r.classList.contains("tema-row"));
+      temaRows.forEach(trTema => {
+        const tema = trTema.dataset.tema;
+        const itemsTema = codeRows.filter(r => r.dataset.tema === tema);
+        const anyVisible = itemsTema.some(r => !r.classList.contains("hidden"));
+        if (!anyVisible) trTema.classList.add("hidden");
+      });
+
+      updateResultCount();
+    };
+
+    const updateResultCount = () => {
+      const tbody = document.querySelector("#tabelaCodigos tbody");
+      const visibleCodeRows = Array.from(tbody.querySelectorAll("tr[data-codigo]"))
+        .filter(r => !r.classList.contains("hidden"));
+      document.getElementById("resultCount").innerText = `Resultados: ${visibleCodeRows.length}`;
+    };
+
+    const handleUnifiedInput = () => {
+      const val = document.getElementById("unifiedInput").value.trim();
+
+      if (/^\d+$/.test(val)) {
+        filterTabela("");
+        consultCode(Number(val));
+        return;
+      }
+
+      clearPanels();
+      filterTabela(val);
+    };
+
+    const clearAll = () => {
+      document.getElementById("unifiedInput").value = "";
+      clearPanels();
+      filterTabela("");
+    };
+
+    const renumberAllCodes = () => {
+      const entries = Object.entries(codigosDB)
+        .map(([k, v]) => ({ codigo: Number(k), item: v }))
+        .sort((a, b) => a.codigo - b.codigo);
+
+      const novo = {};
+      let i = 1;
+
+      for (const entry of entries) {
+        novo[i] = entry.item;
+        i++;
+      }
+
+      Object.keys(codigosDB).forEach(k => delete codigosDB[k]);
+      Object.entries(novo).forEach(([k, v]) => {
+        codigosDB[Number(k)] = v;
+      });
+
+      saveAllDB();
+    };
+
+    const clearAddForm = () => {
+      document.getElementById("newTema").value = "";
+      document.getElementById("newMotivo").value = "";
+      document.getElementById("newConteudo").value = "";
+    };
+
+    const getNextCode = () => {
+      const codigos = Object.keys(codigosDB).map(Number);
+      return codigos.length ? Math.max(...codigos) + 1 : 1;
+    };
+
+    const addCodeAuto = (tema, motivo, conteudo) => {
+      const temaFinal = (tema || "").trim() || "SEM TEMA";
+      const motivoFinal = (motivo || "").trim();
+      const conteudoFinal = (conteudo || "").trim();
+
+      if (!motivoFinal) {
+        alert("Informe pelo menos o motivo.");
+        return;
+      }
+
+      const newCode = getNextCode();
+
+      codigosDB[newCode] = {
+        tema: temaFinal,
+        motivo: motivoFinal,
+        conteudo: conteudoFinal
+      };
+
+      saveAllDB();
+      renderTabela();
+      filterTabela(document.getElementById("unifiedInput").value || "");
+      clearAddForm();
+      alert(`Código ${newCode} salvo com sucesso!`);
+    };
+
+    const deleteByInput = () => {
+      const raw = document.getElementById("deleteInput").value;
+      const code = Number(raw);
+
+      if (!Number.isFinite(code) || code <= 0) {
+        alert("Digite um código válido para apagar.");
+        return;
+      }
+
+      if (!codigosDB[code]) {
+        alert("Código não encontrado.");
+        return;
+      }
+
+      delete codigosDB[code];
+      renumberAllCodes();
+
+      if (document.getElementById("unifiedInput").value.trim() === String(code)) {
+        document.getElementById("unifiedInput").value = "";
+        clearPanels();
+      }
+
+      renderTabela();
+      filterTabela(document.getElementById("unifiedInput").value || "");
+      document.getElementById("deleteInput").value = "";
+      alert("Código apagado com sucesso!");
+    };
+
+    document.getElementById("toggleDarkMode").addEventListener("click", toggleDarkMode);
+
+    document.getElementById("copyMotivoButton").addEventListener("click", () =>
+      copyToClipboard(document.getElementById("motivo").innerText)
+    );
+
+    document.getElementById("copyConteudoButton").addEventListener("click", () =>
+      copyToClipboard(document.getElementById("conteudo").innerText)
+    );
+
+    document.getElementById("unifiedInput").addEventListener("input", handleUnifiedInput);
+
+    document.getElementById("unifiedForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      handleUnifiedInput();
+    });
+
+    document.getElementById("clearAllButton").addEventListener("click", clearAll);
+
+    document.getElementById("addCodeForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      addCodeAuto(
+        document.getElementById("newTema").value,
+        document.getElementById("newMotivo").value,
+        document.getElementById("newConteudo").value
+      );
+    });
+
+    document.getElementById("clearAddForm").addEventListener("click", clearAddForm);
+
+    document.getElementById("deleteForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      deleteByInput();
+    });
+
+    applySavedTheme();
+    renderTabela();
+    filterTabela("");
+  </script>
+</body>
+</html>
